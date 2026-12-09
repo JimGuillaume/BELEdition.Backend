@@ -1,3 +1,4 @@
+using Api.Common;
 using Application;
 using Application.Common.Interfaces;
 using Infrastructure;
@@ -75,10 +76,15 @@ builder.Services.AddOpenApi(o =>
         return Task.CompletedTask;
     });
 });
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 app.Services.MigrateDatabase();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
