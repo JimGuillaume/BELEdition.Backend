@@ -1,0 +1,15 @@
+meta {
+  name: Delete Chapitre
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/chapitre/{{chapitreId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

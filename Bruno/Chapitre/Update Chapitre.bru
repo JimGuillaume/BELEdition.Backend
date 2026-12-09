@@ -1,0 +1,25 @@
+meta {
+  name: Update Chapitre
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/chapitre/{{chapitreId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "idStatut": "01JD00000000000000000000S1",
+    "titre": "Chapitre 1 modifié",
+    "resume": "Résumé modifié depuis Bruno.",
+    "contenu": "<p>Contenu modifié.</p>",
+    "ordre": 2
+  }
+}
+
+assert {
+  res.status: eq 200
+}

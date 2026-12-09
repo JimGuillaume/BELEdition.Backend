@@ -1,0 +1,34 @@
+meta {
+  name: Create Chapitre
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/chapitre
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "idOeuvre": "01JD0000000000000000000001",
+    "idAuteur": "01JD00000000000000000000A1",
+    "idStatut": "01JD00000000000000000000S1",
+    "titre": "Chapitre 1",
+    "resume": "Créé depuis Bruno.",
+    "contenu": "<p>Il était une fois...</p>",
+    "ordre": 1
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  // Réutilise l'Id créé dans Update / Delete
+  if (res.status === 201) {
+    bru.setVar("chapitreId", res.body.id);
+  }
+}
