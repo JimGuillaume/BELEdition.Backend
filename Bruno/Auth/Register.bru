@@ -1,0 +1,37 @@
+meta {
+  name: Register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nom": "Bruno",
+    "prenom": "Test",
+    "email": "{{registerEmail}}",
+    "motDePasse": "{{motDePasse}}"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:pre-request {
+  // Email unique à chaque exécution pour éviter le 409 (email déjà pris)
+  bru.setVar("registerEmail", `bruno.${Date.now()}@example.com`);
+}
+
+script:post-response {
+  // Réutilise l'Id / l'email créés dans Login / Users
+  if (res.status === 201) {
+    bru.setVar("userId", res.body.id);
+    bru.setVar("userEmail", res.body.email);
+  }
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Login Itsme
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/itsme
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "{{itsmeCode}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Nécessite un code d'autorisation itsme valide dans la variable itsmeCode
+  (ou le FakeItsmeClient activé dans Program.cs).
+  404 = aucun compte lié, 403 = suspendu, 423 = verrouillé.
+}

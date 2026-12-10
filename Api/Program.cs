@@ -4,6 +4,7 @@ using Application.Common.Interfaces;
 using Infrastructure;
 using Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Persistence;
@@ -49,6 +50,11 @@ builder.Services
             NameClaimType = "sub",
             RoleClaimType = "role",
         };
+        // Révocation stricte : chaque JWT est revérifié en base (voir SecurityStampValidation).
+        o.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = SecurityStampValidation.OnTokenValidated,
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -89,7 +95,7 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     //TODO: a enlever pour deploiment
-    app.Services.SeedDevelopmentData();
+    await app.Services.SeedDevelopmentDataAsync();
 
     app.MapOpenApi();
     app.UseSwaggerUI(options =>

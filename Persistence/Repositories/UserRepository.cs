@@ -20,7 +20,7 @@ public sealed class UserRepository(IDbConnection connection) : IUserRepository
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default) =>
         connection.QueryFirstOrDefaultAsync<User>(new CommandDefinition(
             $"{SelectActive} AND Email = @email", new { email = email.Trim().ToLowerInvariant() }, cancellationToken: ct));
-    
+
     public Task<User?> GetByEidHashAsync(string eidHash, CancellationToken ct = default) =>
         connection.QueryFirstOrDefaultAsync<User>(new CommandDefinition(
             $"{SelectActive} AND EidIdentifiantHash = @eidHash", new { eidHash }, cancellationToken: ct));
@@ -33,9 +33,9 @@ public sealed class UserRepository(IDbConnection connection) : IUserRepository
     public Task AddAsync(User user, CancellationToken ct = default) =>
         connection.ExecuteAsync(new CommandDefinition("""
             INSERT INTO Utilisateurs (Id, Nom, Prenom, Email, MotDePasseHash, EidIdentifiantHash,
-                EstActif, EstSuspendu, TentativesEchouees, VerrouilleJusqua, DateCreation)
+                EstActif, EstSuspendu, TentativesEchouees, VerrouilleJusqua, DateCreation, SecurityStamp)
             VALUES (@Id, @Nom, @Prenom, @Email, @MotDePasseHash, @EidIdentifiantHash,
-                @EstActif, @EstSuspendu, @TentativesEchouees, @VerrouilleJusqua, @DateCreation)
+                @EstActif, @EstSuspendu, @TentativesEchouees, @VerrouilleJusqua, @DateCreation, @SecurityStamp)
             """, user, cancellationToken: ct));
 
     public Task UpdateAsync(User user, CancellationToken ct = default) =>
@@ -43,7 +43,7 @@ public sealed class UserRepository(IDbConnection connection) : IUserRepository
             UPDATE Utilisateurs SET Nom=@Nom, Prenom=@Prenom, Email=@Email, MotDePasseHash=@MotDePasseHash,
                 EidIdentifiantHash=@EidIdentifiantHash, EstActif=@EstActif, EstSuspendu=@EstSuspendu,
                 TentativesEchouees=@TentativesEchouees, VerrouilleJusqua=@VerrouilleJusqua,
-                DateSuppression=@DateSuppression, DateModification=SYSUTCDATETIME()
+                DateSuppression=@DateSuppression, SecurityStamp=@SecurityStamp, DateModification=SYSUTCDATETIME()
             WHERE Id=@Id
             """, user, cancellationToken: ct));
 }

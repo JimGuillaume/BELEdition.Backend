@@ -1,5 +1,6 @@
 ﻿using Application.Common.Interfaces;
 using Application.Common.Messaging;
+using Application.Common.Security;
 using Application.Mappers;
 using Application.Models;
 using Domain.Entities;
@@ -11,7 +12,7 @@ public sealed class RegisterUserCommandHandler(IUserRepository users, IPasswordH
 {
     public async Task<RegisterResult> Handle(RegisterUserCommand r, CancellationToken ct)
     {
-        var erreur = ValiderMotDePasse(r.MotDePasse);
+        var erreur = PasswordPolicy.Valider(r.MotDePasse);
         if (erreur is not null) return new(RegisterStatus.Invalide, Erreur: erreur);
 
         if (await users.EmailExistsAsync(r.Email.Trim().ToLowerInvariant(), ct))
@@ -23,14 +24,5 @@ public sealed class RegisterUserCommandHandler(IUserRepository users, IPasswordH
 
         await users.AddAsync(user, ct);
         return new(RegisterStatus.Ok, user.ToDto());
-    }
-
-    private static string? ValiderMotDePasse(string? mdp)
-    {
-        if (string.IsNullOrEmpty(mdp) || mdp.Length < 12)
-            return "Le mot de passe doit contenir au moins 12 caractères.";
-        if (!mdp.Any(char.IsUpper) || !mdp.Any(char.IsLower) || !mdp.Any(char.IsDigit))
-            return "Le mot de passe doit contenir une majuscule, une minuscule et un chiffre.";
-        return null;
     }
 }
