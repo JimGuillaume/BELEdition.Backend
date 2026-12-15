@@ -1,12 +1,13 @@
 ﻿using Application.Common.Interfaces;
+using Application.Common.Security;
 using Domain.Entities;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Security;
 
@@ -23,7 +24,8 @@ public class JwtTokenGenerator(IOptions<JwtSettings> opt) : IJwtTokenGenerator
             Subject = new ClaimsIdentity([
                     new Claim(JwtRegisteredClaimNames.Sub, user.Id),
                     new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                    new Claim("Nom", user.Nom)
+                    new Claim("Nom", user.Nom),
+                    new Claim(SecurityStampClaim.Type, user.SecurityStamp)
                 ]),
             Issuer = s.Issuer,
             Audience = s.Audience,

@@ -17,6 +17,7 @@ public class User : AuditableEntity
         EstSuspendu = false;
         TentativesEchouees = 0;
         DateCreation = DateTime.UtcNow;
+        RenouvelerSecurityStamp();
     }
 
     // --- factories ---
@@ -43,21 +44,30 @@ public class User : AuditableEntity
     public bool EstSuspendu { get; private set; }
     public int TentativesEchouees { get; private set; }
     public DateTime? VerrouilleJusqua { get; private set; }
+    public string SecurityStamp { get; private set; } = null!;
 
 
     // -- commands --
-    public void ModifierProfil(string t_nom, string t_prenom, string t_email, string? t_motDePasseHash, bool? EstActif, bool? EstSuspendu)
+    public void ModifierProfil(string t_nom, string t_prenom, string t_email, bool? EstActif, bool? EstSuspendu)
     {
         SetNom(t_nom);
         SetPrenom(t_prenom);
         SetEmail(t_email);
-        if(t_motDePasseHash != null) SetMotDePasseHash(t_motDePasseHash);
-        if(EstActif.HasValue) this.EstActif = EstActif.Value;
+
+        var perdAcces = (EstActif == false && this.EstActif) || (EstSuspendu == true && !this.EstSuspendu);
+        if (EstActif.HasValue) this.EstActif = EstActif.Value;
         if (EstSuspendu.HasValue) this.EstSuspendu = EstSuspendu.Value;
+        if (perdAcces) RenouvelerSecurityStamp();
     }
 
     // --- password ---
-    public void UpdatePassword(string motDePasseHash) => SetMotDePasseHash(motDePasseHash);
+    public void UpdatePassword(string motDePasseHash)
+    {
+        SetMotDePasseHash(motDePasseHash);
+        ResetTentativesEchouees();
+        RenouvelerSecurityStamp();
+    }
+    public void RenouvelerSecurityStamp() => SecurityStamp = Guid.NewGuid().ToString("N");
 
     public void UpdateTentativesEchouees()
     {

@@ -1,0 +1,30 @@
+meta {
+  name: Update User
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/users/{{userId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nom": "Bruno",
+    "prenom": "Modifié",
+    "email": "{{userEmail}}",
+    "motdePasseHash": null,
+    "estActif": true,
+    "estSuspendu": false
+  }
+}
+
+assert {
+  res.status: eq 200
+}
