@@ -1,0 +1,30 @@
+meta {
+  name: Get All Roles
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/roles
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+tests {
+  test("contient les 3 rôles", () => {
+    expect(res.body).to.include.members(["Administrateur", "Personnel d'édition", "Auteur"]);
+  });
+}
+
+docs {
+  Nécessite la permission ROLE_GERER. adminToken est rempli par Permissions/Login Admin.
+}

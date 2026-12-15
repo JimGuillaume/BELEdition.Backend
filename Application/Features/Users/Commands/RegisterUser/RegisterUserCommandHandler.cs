@@ -22,7 +22,7 @@ public sealed class RegisterUserCommandHandler(IUserRepository users, IPasswordH
         try { user = User.CreerAvecMotDePasse(r.Nom, r.Prenom, r.Email, hasher.Hash(r.MotDePasse)); }
         catch (ArgumentException ex) { return new(RegisterStatus.Invalide, Erreur: ex.Message); }
 
-        await users.AddAsync(user, ct);
+        await users.AddAsync(user, [Roles.Auteur], ct);
         return new(RegisterStatus.Ok, user.ToDto());
     }
 }

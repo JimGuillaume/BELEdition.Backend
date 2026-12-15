@@ -30,13 +30,31 @@ public sealed class UserRepository(IDbConnection connection) : IUserRepository
             "SELECT CASE WHEN EXISTS (SELECT 1 FROM Utilisateurs WHERE Email = @email) THEN 1 ELSE 0 END",
             new { email = email.Trim().ToLowerInvariant() }, cancellationToken: ct));
 
-    public Task AddAsync(User user, CancellationToken ct = default) =>
-        connection.ExecuteAsync(new CommandDefinition("""
-            INSERT INTO Utilisateurs (Id, Nom, Prenom, Email, MotDePasseHash, EidIdentifiantHash,
-                EstActif, EstSuspendu, TentativesEchouees, VerrouilleJusqua, DateCreation, SecurityStamp)
-            VALUES (@Id, @Nom, @Prenom, @Email, @MotDePasseHash, @EidIdentifiantHash,
-                @EstActif, @EstSuspendu, @TentativesEchouees, @VerrouilleJusqua, @DateCreation, @SecurityStamp)
-            """, user, cancellationToken: ct));
+    public async Task AddAsync(User user, string[] roles, CancellationToken ct = default)
+    {
+        if (roles.Length == 0) throw new ArgumentException("Au moins un rôle est requis.", nameof(roles));
+
+        if (connection.State != ConnectionState.Open) connection.Open();
+        using var tx = connection.BeginTransaction();
+
+        await connection.ExecuteAsync(new CommandDefinition("""
+        INSERT INTO Utilisateurs (Id, Nom, Prenom, Email, MotDePasseHash, EidIdentifiantHash,
+            EstActif, EstSuspendu, TentativesEchouees, VerrouilleJusqua, DateCreation, SecurityStamp)
+        VALUES (@Id, @Nom, @Prenom, @Email, @MotDePasseHash, @EidIdentifiantHash,
+            @EstActif, @EstSuspendu, @TentativesEchouees, @VerrouilleJusqua, @DateCreation, @SecurityStamp)
+        """, user, tx, cancellationToken: ct));
+
+        var inserted = await connection.ExecuteAsync(new CommandDefinition("""
+        INSERT INTO UtilisateurRoles (UtilisateurId, RoleId)
+        SELECT @UserId, r.Id FROM Roles r WHERE r.Libelle IN @Roles
+        """, new { UserId = user.Id, Roles = roles.Distinct().ToArray() }, tx, cancellationToken: ct));
+
+        // A role name missing from the Roles table → rollback (tx disposed without Commit)
+        if (inserted != roles.Distinct().Count())
+            throw new InvalidOperationException("Rôle inconnu : " + string.Join(", ", roles));
+
+        tx.Commit();
+    }
 
     public Task UpdateAsync(User user, CancellationToken ct = default) =>
         connection.ExecuteAsync(new CommandDefinition("""
@@ -46,4 +64,60 @@ public sealed class UserRepository(IDbConnection connection) : IUserRepository
                 DateSuppression=@DateSuppression, SecurityStamp=@SecurityStamp, DateModification=SYSUTCDATETIME()
             WHERE Id=@Id
             """, user, cancellationToken: ct));
+
+    public async Task<string[]> GetPermissionsAsync(string userId, CancellationToken ct = default) =>
+    (await connection.QueryAsync<string>(new CommandDefinition("""
+        SELECT DISTINCT p.Code
+        FROM UtilisateurRoles ur
+        JOIN RolePermissions rp ON rp.RoleId = ur.RoleId
+        JOIN Permissions p      ON p.Id = rp.PermissionId
+        WHERE ur.UtilisateurId = @userId
+        """, new { userId }, cancellationToken: ct))).ToArray();
+
+    public async Task<string[]> GetAllPermissionCodesAsync(CancellationToken ct = default) =>
+        (await connection.QueryAsync<string>(new CommandDefinition(
+            "SELECT Code FROM Permissions ORDER BY Code", cancellationToken: ct))).ToArray();
+
+    public async Task<string[]> GetRolesAsync(string userId, CancellationToken ct = default) =>
+        (await connection.QueryAsync<string>(new CommandDefinition("""
+        SELECT r.Libelle
+        FROM UtilisateurRoles ur
+        JOIN Roles r ON r.Id = ur.RoleId
+        WHERE ur.UtilisateurId = @userId
+        ORDER BY r.Libelle
+        """, new { userId }, cancellationToken: ct))).ToArray();
+
+    public async Task<string[]> GetAllRolesAsync(CancellationToken ct = default) =>
+        (await connection.QueryAsync<string>(new CommandDefinition(
+            "SELECT Libelle FROM Roles ORDER BY Libelle", cancellationToken: ct))).ToArray();
+
+    // Replaces all of the user's roles and saves user.SecurityStamp in one transaction.
+    public async Task SetRolesAsync(User user, string[] roles, CancellationToken ct = default)
+    {
+        var distinct = roles.Distinct().ToArray();
+        if (distinct.Length == 0) throw new ArgumentException("Au moins un rôle est requis.", nameof(roles));
+
+        if (connection.State != ConnectionState.Open) connection.Open();
+        using var tx = connection.BeginTransaction();
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "DELETE FROM UtilisateurRoles WHERE UtilisateurId = @Id",
+            new { user.Id }, tx, cancellationToken: ct));
+
+        var inserted = await connection.ExecuteAsync(new CommandDefinition("""
+        INSERT INTO UtilisateurRoles (UtilisateurId, RoleId)
+        SELECT @UserId, r.Id FROM Roles r WHERE r.Libelle IN @Roles
+        """, new { UserId = user.Id, Roles = distinct }, tx, cancellationToken: ct));
+
+        // A role name missing from the Roles table → rollback (tx disposed without Commit)
+        if (inserted != distinct.Length)
+            throw new InvalidOperationException("Rôle inconnu : " + string.Join(", ", distinct));
+
+        await connection.ExecuteAsync(new CommandDefinition("""
+        UPDATE Utilisateurs SET SecurityStamp = @SecurityStamp, DateModification = SYSUTCDATETIME()
+        WHERE Id = @Id
+        """, new { user.Id, user.SecurityStamp }, tx, cancellationToken: ct));
+
+        tx.Commit();
+    }
 }

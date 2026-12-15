@@ -1,0 +1,19 @@
+﻿using Application.Common.Messaging;
+using Application.Common.Security;
+using Application.Features.Users.Queries.GetRoles;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Api.Controllers;
+
+[ApiController]
+[Route("api/roles")]
+[Authorize]
+public sealed class RoleController(IDispatcher dispatcher) : ControllerBase
+{
+    [HttpGet]
+    [Authorize(Policy = Permissions.RoleGerer)]
+    [ProducesResponseType<string[]>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken ct)
+        => Ok(await dispatcher.Send(new GetAllRolesQuery(), ct));
+}
