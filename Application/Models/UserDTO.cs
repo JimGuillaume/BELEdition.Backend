@@ -7,6 +7,7 @@ public sealed record UserDto(
     string Email,
     //string? MotDePasseHash,
     //string? EidIdentifiantHash,
+    bool AMotDePasse,
     bool EstActif,
     bool EstSuspendu,
     int TentativesEchouees,
