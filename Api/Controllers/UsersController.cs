@@ -1,6 +1,7 @@
 ﻿using Application.Common.Messaging;
 using Application.Common.Security;
 using Application.Features.Users.Commands.DeleteUser;
+using Application.Features.Users.Commands.DeleteUsers;
 using Application.Features.Users.Commands.UpdateUser;
 using Application.Features.Users.Commands.UpdateUserRoles;
 using Application.Features.Users.Queries.GetUser;
@@ -72,6 +73,24 @@ public sealed class UsersController(IDispatcher dispatcher) : ControllerBase
         var user = await dispatcher.Send(new DeleteUserCommand(id), cancellationToken);
 
         return user is null ? NotFound() : NoContent();
+    }
+
+    public sealed record DeleteUsersRequest(string[] Ids);
+
+    [HttpPost("supprimer")]
+    [Authorize(Policy = Permissions.UtilisateurGerer)]
+    [ProducesResponseType<DeleteUsersResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DeleteUsers(DeleteUsersRequest body, CancellationToken ct)
+    {
+        var acteurId = User.FindFirstValue("sub");
+        if (acteurId is null) return Unauthorized();
+        if (body.Ids is null || body.Ids.Length == 0)
+            return Problem("Aucun utilisateur sélectionné.", statusCode: StatusCodes.Status400BadRequest);
+        if (body.Ids.Length > 100)
+            return Problem("Maximum 100 utilisateurs à la fois.", statusCode: StatusCodes.Status400BadRequest);
+
+        return Ok(await dispatcher.Send(new DeleteUsersCommand(acteurId, body.Ids), ct));
     }
 
     [HttpGet("by-email")]

@@ -1,6 +1,7 @@
 ﻿using Application.Common.Messaging;
 using Application.Common.Security;
 using Application.Features.Users.Queries.GetPermission;
+using Application.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,7 +14,7 @@ public sealed class PermissionController(IDispatcher dispatcher) : ControllerBas
 {
     [HttpGet]
     [Authorize(Policy = Permissions.RoleGerer)]
-    [ProducesResponseType<string[]>(StatusCodes.Status200OK)]
+    [ProducesResponseType<PermissionDto[]>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken ct)
         => Ok(await dispatcher.Send(new GetAllPermissionsQuery(), ct));
 }

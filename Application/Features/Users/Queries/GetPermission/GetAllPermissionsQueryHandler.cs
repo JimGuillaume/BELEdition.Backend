@@ -1,10 +1,12 @@
 ﻿using Application.Common.Interfaces;
 using Application.Common.Messaging;
+using Application.Models;
+
 namespace Application.Features.Users.Queries.GetPermission;
 
-public sealed class GetAllPermissionsQueryHandler(IUserRepository users)
-    : IRequestHandler<GetAllPermissionsQuery, string[]>
+public sealed class GetAllPermissionsQueryHandler(IRoleRepository roles)
+    : IRequestHandler<GetAllPermissionsQuery, PermissionDto[]>
 {
-    public Task<string[]> Handle(GetAllPermissionsQuery r, CancellationToken ct)
-        => users.GetAllPermissionCodesAsync(ct);
+    public Task<PermissionDto[]> Handle(GetAllPermissionsQuery r, CancellationToken ct)
+        => roles.GetAllPermissionsAsync(ct);
 }

@@ -120,4 +120,15 @@ public sealed class UserRepository(IDbConnection connection) : IUserRepository
 
         tx.Commit();
     }
+
+    public async Task<Dictionary<string, string>> GetRoleParUtilisateurAsync(CancellationToken ct = default)
+    {
+        var rows = await connection.QueryAsync<(string UtilisateurId, string Libelle)>(new CommandDefinition("""
+        SELECT ur.UtilisateurId, r.Libelle
+        FROM UtilisateurRoles ur
+        JOIN Roles r ON r.Id = ur.RoleId
+        """, cancellationToken: ct));
+
+        return rows.GroupBy(x => x.UtilisateurId).ToDictionary(g => g.Key, g => g.First().Libelle);
+    }
 }

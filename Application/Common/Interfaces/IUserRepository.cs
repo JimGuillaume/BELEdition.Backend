@@ -13,8 +13,9 @@ public interface IUserRepository
     Task AddAsync(User user, string[] roles, CancellationToken ct = default);
     Task UpdateAsync(User user, CancellationToken ct = default);
     Task<string[]> GetPermissionsAsync(string userId, CancellationToken ct = default);
-    Task<string[]> GetAllPermissionCodesAsync(CancellationToken ct = default);
+    //Task<string[]> GetAllPermissionCodesAsync(CancellationToken ct = default);
     Task<string[]> GetRolesAsync(string userId, CancellationToken ct = default);
     Task<string[]> GetAllRolesAsync(CancellationToken ct = default);
     Task SetRolesAsync(User user, string[] roles, CancellationToken ct = default);
+    Task<Dictionary<string, string>> GetRoleParUtilisateurAsync(CancellationToken ct = default);
 }
