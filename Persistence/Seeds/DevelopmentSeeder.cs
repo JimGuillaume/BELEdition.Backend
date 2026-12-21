@@ -1,4 +1,5 @@
 using System.Data;
+using Application.Common.Interfaces;
 using Dapper;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +21,12 @@ public static class DevelopmentSeeder
     private const string AuteurId3 = "01JD00000000000000000000A4";
     private const string TypeId = "01JD00000000000000000000T1";
     private const string StatusId = "01JD00000000000000000000S1";
+
+    // Administrateur de développement : vrai mot de passe pour tester les endpoints protégés.
+    // Développement uniquement (le seeder ne tourne qu'en environnement Development).
+    public const string AdminId = "01JD00000000000000000000AD";
+    public const string AdminEmail = "admin@beledition.com";
+    public const string AdminMotDePasse = "AdminBelEdition2026";
 
     public static async Task<IServiceProvider> SeedDevelopmentDataAsync(
         this IServiceProvider services, CancellationToken cancellationToken = default)
@@ -167,6 +174,38 @@ public static class DevelopmentSeeder
                 user.DateSuppression,
             });
         }
+
+        // --- Administrateur ---
+        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        await connection.ExecuteAsync(new CommandDefinition("""
+            IF NOT EXISTS (SELECT 1 FROM Utilisateurs WHERE Id = @Id)
+                INSERT INTO Utilisateurs
+                    (Id, Nom, Prenom, Email, MotDePasseHash, EstActif, EstSuspendu, DateCreation)
+                VALUES
+                    (@Id, 'Admin', 'BELEdition', @Email, @MotDePasseHash, 1, 0, @DateCreation)
+            """, new
+            {
+                Id = AdminId,
+                Email = AdminEmail,
+                MotDePasseHash = hasher.Hash(AdminMotDePasse),
+                DateCreation = now,
+            }, cancellationToken: cancellationToken));
+
+        // --- Rôles : admin = Administrateur, utilisateurs de test = Auteur ---
+        const string sqlRole = """
+            INSERT INTO UtilisateurRoles (UtilisateurId, RoleId)
+            SELECT @UserId, r.Id FROM Roles r
+            WHERE r.Libelle = @Role
+              AND NOT EXISTS (SELECT 1 FROM UtilisateurRoles ur
+                              WHERE ur.UtilisateurId = @UserId AND ur.RoleId = r.Id)
+            """;
+
+        await connection.ExecuteAsync(new CommandDefinition(sqlRole,
+            new { UserId = AdminId, Role = "Administrateur" }, cancellationToken: cancellationToken));
+
+        foreach (var user in users)
+            await connection.ExecuteAsync(new CommandDefinition(sqlRole,
+                new { UserId = user.Id, Role = "Auteur" }, cancellationToken: cancellationToken));
 
         return services;
     }

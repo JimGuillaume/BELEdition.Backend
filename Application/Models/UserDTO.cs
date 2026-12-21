@@ -13,5 +13,6 @@ public sealed record UserDto(
     int TentativesEchouees,
     DateTime? VerrouilleJusqua,
     DateTime DateCreation,
-    DateTime? DateSuppression
+    DateTime? DateSuppression,
+    string? Role = null
     );

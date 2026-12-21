@@ -1,0 +1,26 @@
+meta {
+  name: Get User Roles
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/users/{{roleUserId}}/roles
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+tests {
+  test("nouvel utilisateur = Auteur par défaut", () => {
+    expect(res.body).to.deep.equal(["Auteur"]);
+  });
+}

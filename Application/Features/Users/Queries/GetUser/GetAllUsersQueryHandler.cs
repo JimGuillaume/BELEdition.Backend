@@ -11,7 +11,8 @@ public sealed class GetAllUsersQueryHandler(IUserRepository userRepository)
     public async Task<UserDto[]> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
     {
         var users = await userRepository.GetAllAsync(cancellationToken);
+        var roles = await userRepository.GetRoleParUtilisateurAsync(cancellationToken);
 
-        return users.ToDto().ToArray();
+        return users.Select(u => u.ToDto(roles.GetValueOrDefault(u.Id))).ToArray();
     }
 }

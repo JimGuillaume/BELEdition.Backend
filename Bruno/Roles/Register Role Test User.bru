@@ -1,0 +1,35 @@
+meta {
+  name: Register Role Test User
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nom": "Bruno",
+    "prenom": "Roles",
+    "email": "{{roleUserEmail}}",
+    "motDePasse": "MotDePasseBruno123"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:pre-request {
+  // Utilisateur dédié : modifier ses rôles révoque ses JWT sans toucher au {{token}} des autres dossiers
+  bru.setVar("roleUserEmail", `bruno.roles.${Date.now()}@example.com`);
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("roleUserId", res.body.id);
+  }
+}
