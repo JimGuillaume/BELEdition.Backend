@@ -2,6 +2,7 @@ using Application.Common.Messaging;
 using Application.Features.Chapitres.Commands.CreateChapitre;
 using Application.Features.Chapitres.Commands.DeleteChapitre;
 using Application.Features.Chapitres.Commands.UpdateChapitre;
+using Application.Features.Chapitres.Queries.GetChapitre;
 using Application.Features.Chapitres.Queries.GetChapitresByOeuvreId;
 using Application.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -12,14 +13,26 @@ namespace Api.Controllers;
 [Route("api/chapitre")]
 public sealed class ChapitreController(IDispatcher dispatcher) : ControllerBase
 {
+    [HttpGet("{id}")]
+    [ProducesResponseType<ChapitreDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetChapitre(string id, CancellationToken cancellationToken)
+    {
+        var chapitre = await dispatcher.Send(new GetChapitreQuery(id), cancellationToken);
+
+        return chapitre is null ? NotFound() : Ok(chapitre);
+    }
+
     [HttpGet("oeuvre/{oeuvreId}")]
     [ProducesResponseType<IReadOnlyList<ChapitreDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetChapitresByOeuvreId(string oeuvreId, CancellationToken cancellationToken)
     {
         var chapitres = await dispatcher.Send(new GetChapitresByOeuvreIdQuery(oeuvreId), cancellationToken);
 
-        return Ok(chapitres);
+        return chapitres is null ? NotFound() : Ok(chapitres);
     }
 
     [HttpPost]
@@ -29,8 +42,7 @@ public sealed class ChapitreController(IDispatcher dispatcher) : ControllerBase
     {
         var chapitre = await dispatcher.Send(command, cancellationToken);
 
-        // Pas encore de GET par Id : 201 sans en-tête Location
-        return StatusCode(StatusCodes.Status201Created, chapitre);
+        return CreatedAtAction(nameof(GetChapitre), new { id = chapitre.Id }, chapitre);
     }
 
     [HttpPut("{id}")]
@@ -42,6 +54,7 @@ public sealed class ChapitreController(IDispatcher dispatcher) : ControllerBase
     {
         var command = new UpdateChapitreCommand(
             id,
+            request.IdOeuvre,
             request.IdStatut,
             request.Titre,
             request.Resume,

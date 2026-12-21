@@ -3,4 +3,5 @@ using Application.Models;
 
 namespace Application.Features.Chapitres.Queries.GetChapitresByOeuvreId;
 
-public sealed record GetChapitresByOeuvreIdQuery(string OeuvreId) : IRequest<IReadOnlyList<ChapitreDto>>;
+// Retourne null si l'oeuvre est absente ou supprimée
+public sealed record GetChapitresByOeuvreIdQuery(string OeuvreId) : IRequest<IReadOnlyList<ChapitreDto>?>;

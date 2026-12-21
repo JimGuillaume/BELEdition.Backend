@@ -27,7 +27,7 @@ assert {
 }
 
 script:post-response {
-  // Réutilise l'Id créé dans Update / Delete
+  // Réutilise l'Id créé dans Get / Update / Delete
   if (res.status === 201) {
     bru.setVar("chapitreId", res.body.id);
   }

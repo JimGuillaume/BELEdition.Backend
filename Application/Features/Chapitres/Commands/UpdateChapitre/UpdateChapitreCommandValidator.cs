@@ -1,14 +1,23 @@
+using Application.Common.Interfaces;
 using FluentValidation;
 
 namespace Application.Features.Chapitres.Commands.UpdateChapitre;
 
 public sealed class UpdateChapitreCommandValidator : AbstractValidator<UpdateChapitreCommand>
 {
-    public UpdateChapitreCommandValidator()
+    public UpdateChapitreCommandValidator(IOeuvreRepository oeuvreRepository)
     {
         RuleFor(x => x.Id)
             .NotEmpty()
             .Length(26);
+
+        // Oeuvre optionnelle, mais doit exister (et ne pas être supprimée) si renseignée
+        RuleFor(x => x.IdOeuvre)
+            .Length(26)
+            .MustAsync(async (idOeuvre, cancellationToken) =>
+                await oeuvreRepository.GetByIdAsync(idOeuvre!, cancellationToken) is not null)
+            .WithMessage("L'oeuvre n'existe pas.")
+            .When(x => x.IdOeuvre is not null);
 
         RuleFor(x => x.IdStatut)
             .NotEmpty()

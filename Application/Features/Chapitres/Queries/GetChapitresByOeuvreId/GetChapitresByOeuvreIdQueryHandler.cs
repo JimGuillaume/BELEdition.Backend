@@ -5,12 +5,21 @@ using Application.Models;
 
 namespace Application.Features.Chapitres.Queries.GetChapitresByOeuvreId;
 
-public sealed class GetChapitresByOeuvreIdQueryHandler(IChapitreRepository chapitreRepository)
-    : IRequestHandler<GetChapitresByOeuvreIdQuery, IReadOnlyList<ChapitreDto>>
+public sealed class GetChapitresByOeuvreIdQueryHandler(
+    IOeuvreRepository oeuvreRepository,
+    IChapitreRepository chapitreRepository)
+    : IRequestHandler<GetChapitresByOeuvreIdQuery, IReadOnlyList<ChapitreDto>?>
 {
-    public async Task<IReadOnlyList<ChapitreDto>> Handle(
+    public async Task<IReadOnlyList<ChapitreDto>?> Handle(
         GetChapitresByOeuvreIdQuery request, CancellationToken cancellationToken)
     {
+        // Distingue "oeuvre inconnue" (404) de "oeuvre sans chapitre" ([])
+        var oeuvre = await oeuvreRepository.GetByIdAsync(request.OeuvreId, cancellationToken);
+        if (oeuvre is null)
+        {
+            return null;
+        }
+
         var chapitres = await chapitreRepository.GetByOeuvreIdAsync(request.OeuvreId, cancellationToken);
 
         return chapitres.ToDto().ToList();

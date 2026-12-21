@@ -80,7 +80,8 @@ public sealed class ChapitreRepository(IDbConnection connection) : IChapitreRepo
         var command = new CommandDefinition(
             commandText: """
                          UPDATE Chapitres
-                         SET Id_Statut = @IdStatut,
+                         SET Id_Oeuvre = @IdOeuvre,
+                             Id_Statut = @IdStatut,
                              Titre = @Titre,
                              Resume = @Resume,
                              Contenu = @Contenu,
@@ -91,6 +92,7 @@ public sealed class ChapitreRepository(IDbConnection connection) : IChapitreRepo
             parameters: new
             {
                 chapitre.Id,
+                chapitre.IdOeuvre,
                 chapitre.IdStatut,
                 chapitre.Titre,
                 chapitre.Resume,

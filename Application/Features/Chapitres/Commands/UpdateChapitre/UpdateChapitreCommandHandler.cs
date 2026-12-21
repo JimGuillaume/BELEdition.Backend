@@ -16,6 +16,7 @@ public sealed class UpdateChapitreCommandHandler(IChapitreRepository chapitreRep
             return null;
         }
 
+        chapitre.IdOeuvre = request.IdOeuvre;
         chapitre.IdStatut = request.IdStatut;
         chapitre.Titre = request.Titre;
         chapitre.Resume = request.Resume;
