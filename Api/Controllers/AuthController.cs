@@ -43,6 +43,7 @@ public sealed class AuthController(IDispatcher dispatcher) : ControllerBase
     {
         Id = User.FindFirstValue("sub"),
         Email = User.FindFirstValue("email"),
+        Permissions = User.FindAll("permission").Select(c => c.Value).ToArray(),
     });
 
     public sealed record RegisterRequest(string Nom, string Prenom, string Email, string MotDePasse);

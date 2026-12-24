@@ -5,7 +5,7 @@ namespace Application.Mappers;
 
 public static class UserMapper
 {
-    public static UserDto ToDto(this User user) => new(
+    public static UserDto ToDto(this User user, string? role = null) => new(
         user.Id,
         user.Nom,
         user.Prenom,
@@ -17,9 +17,10 @@ public static class UserMapper
         user.TentativesEchouees,
         user.VerrouilleJusqua,
         user.DateCreation,
-        user.DateSuppression
+        user.DateSuppression,
+        role
         );
 
     public static IEnumerable<UserDto> ToDto(this IEnumerable<User> users)
-        => users.Select(ToDto);
+        => users.Select(u => u.ToDto());
 }

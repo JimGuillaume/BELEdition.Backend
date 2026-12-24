@@ -1,0 +1,31 @@
+meta {
+  name: Get All Permissions
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/permissions
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+tests {
+  test("contient ROLE_GERER", () => {
+    expect(res.body).to.include("ROLE_GERER");
+  });
+}
+
+docs {
+  Nécessite la permission ROLE_GERER (rôle Administrateur).
+  adminToken est rempli par Login Admin.
+}

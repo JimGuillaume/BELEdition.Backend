@@ -31,7 +31,7 @@ public sealed class CreateUserCommandHandler(IUserRepository userRepository)
             throw new ArgumentException("Un mot de passe ou un identifiant itsme est obligatoire.");
         }
 
-        await userRepository.AddAsync(user, cancellationToken);
+        await userRepository.AddAsync(user, request.Roles, cancellationToken);
 
         return user.ToDto();
     }

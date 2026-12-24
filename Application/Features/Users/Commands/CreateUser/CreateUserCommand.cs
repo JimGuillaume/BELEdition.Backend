@@ -9,6 +9,6 @@ public sealed record CreateUserCommand(
     string Prenom, 
     string Email, 
     string? MotDePasseHash,
-    string? EidIdentifiantHash
-
+    string? EidIdentifiantHash,
+    string[] Roles
     ) : IRequest<UserDto?>;

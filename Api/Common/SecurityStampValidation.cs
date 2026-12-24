@@ -1,6 +1,7 @@
 ﻿using Application.Common.Interfaces;
 using Application.Common.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Security.Claims;
 
 namespace Api.Common;
 
@@ -25,6 +26,12 @@ public static class SecurityStampValidation
             || !string.Equals(user.SecurityStamp, stamp, StringComparison.Ordinal))
         {
             context.Fail("Jeton révoqué.");
+            return;
         }
+
+        // ← new: add the user's permissions for the [Authorize(Policy = ...)] checks
+        var identity = (ClaimsIdentity)context.Principal!.Identity!;
+        foreach (var p in await users.GetPermissionsAsync(id, context.HttpContext.RequestAborted))
+            identity.AddClaim(new Claim("permission", p));
     }
 }

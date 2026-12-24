@@ -1,0 +1,36 @@
+meta {
+  name: Update User Roles
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/users/{{roleUserId}}/roles
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "roles": ["Auteur", "Personnel d'édition"]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+tests {
+  test("rôles mis à jour", () => {
+    expect(res.body).to.have.members(["Auteur", "Personnel d'édition"]);
+  });
+}
+
+docs {
+  400 = liste vide, rôle inconnu, ou admin qui se retire son propre rôle Administrateur.
+}

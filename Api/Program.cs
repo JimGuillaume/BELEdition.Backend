@@ -1,14 +1,17 @@
 using Api.Common;
 using Application;
 using Application.Common.Interfaces;
+using Application.Common.Security;
 using Infrastructure;
 using Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Persistence;
 using Persistence.Seeds;
+using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,16 +53,23 @@ builder.Services
             NameClaimType = "sub",
             RoleClaimType = "role",
         };
-        // Révocation stricte : chaque JWT est revérifié en base (voir SecurityStampValidation).
         o.Events = new JwtBearerEvents
         {
             OnTokenValidated = SecurityStampValidation.OnTokenValidated,
         };
     });
-builder.Services.AddAuthorization();
+
+builder.Services.AddAuthorization(o =>
+{
+    foreach (var p in Permissions.All)
+        o.AddPolicy(p, pol => pol.RequireClaim("permission", p));
+
+    // every endpoint requires login unless marked [AllowAnonymous]
+    o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+});
 
 builder.Services.AddControllers();
-//builder.Services.AddOpenApi();
+
 builder.Services.AddOpenApi(o =>
 {
     o.AddDocumentTransformer((document, context, ct) =>
@@ -97,7 +107,8 @@ if (app.Environment.IsDevelopment())
     //TODO: a enlever pour deploiment
     await app.Services.SeedDevelopmentDataAsync();
 
-    app.MapOpenApi();
+    //app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "BELEdition API v1");
