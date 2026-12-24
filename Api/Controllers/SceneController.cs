@@ -14,12 +14,15 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/scene")]
+[Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 public sealed class SceneController(IDispatcher dispatcher) : ControllerBase
 {
     [HttpGet("{id}")]
     [ProducesResponseType<SceneDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetScene(string id, CancellationToken cancellationToken)
     {
         var scene = await dispatcher.Send(new GetSceneQuery(id), cancellationToken);
@@ -31,6 +34,7 @@ public sealed class SceneController(IDispatcher dispatcher) : ControllerBase
     [ProducesResponseType<IReadOnlyList<SceneDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetScenesByChapitreId(string chapitreId, CancellationToken cancellationToken)
     {
         var scenes = await dispatcher.Send(new GetScenesByChapitreIdQuery(chapitreId), cancellationToken);
@@ -40,9 +44,7 @@ public sealed class SceneController(IDispatcher dispatcher) : ControllerBase
 
     // Scènes de l'utilisateur connecté rattachées à aucun chapitre
     [HttpGet("libres")]
-    [Authorize]
     [ProducesResponseType<IReadOnlyList<SceneDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetScenesLibres(CancellationToken cancellationToken)
     {
         var idAuteur = User.FindFirstValue("sub");
@@ -53,10 +55,9 @@ public sealed class SceneController(IDispatcher dispatcher) : ControllerBase
 
     // L'auteur est l'utilisateur connecté, jamais une valeur envoyée par le client
     [HttpPost]
-    [Authorize]
     [ProducesResponseType<SceneDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> CreateScene(CreateSceneRequest request, CancellationToken cancellationToken)
     {
         var idAuteur = User.FindFirstValue("sub");
@@ -80,6 +81,7 @@ public sealed class SceneController(IDispatcher dispatcher) : ControllerBase
     [ProducesResponseType<SceneDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpdateScene(
         string id, UpdateSceneRequest request, CancellationToken cancellationToken)
     {
@@ -101,6 +103,7 @@ public sealed class SceneController(IDispatcher dispatcher) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> DeleteScene(string id, CancellationToken cancellationToken)
     {
         var deleted = await dispatcher.Send(new DeleteSceneCommand(id), cancellationToken);

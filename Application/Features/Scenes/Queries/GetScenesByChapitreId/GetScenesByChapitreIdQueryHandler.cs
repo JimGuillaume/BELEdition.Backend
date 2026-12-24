@@ -1,5 +1,6 @@
 using Application.Common.Interfaces;
 using Application.Common.Messaging;
+using Application.Common.Security;
 using Application.Mappers;
 using Application.Models;
 
@@ -7,7 +8,8 @@ namespace Application.Features.Scenes.Queries.GetScenesByChapitreId;
 
 public sealed class GetScenesByChapitreIdQueryHandler(
     IChapitreRepository chapitreRepository,
-    ISceneRepository sceneRepository)
+    ISceneRepository sceneRepository,
+    ControleAcces controleAcces)
     : IRequestHandler<GetScenesByChapitreIdQuery, IReadOnlyList<SceneDto>?>
 {
     public async Task<IReadOnlyList<SceneDto>?> Handle(
@@ -19,6 +21,8 @@ public sealed class GetScenesByChapitreIdQueryHandler(
         {
             return null;
         }
+
+        controleAcces.VerifierLectureScenes(chapitre);
 
         var scenes = await sceneRepository.GetByChapitreIdAsync(request.ChapitreId, cancellationToken);
 

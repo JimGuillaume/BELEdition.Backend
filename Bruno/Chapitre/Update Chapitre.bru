@@ -7,12 +7,16 @@ meta {
 put {
   url: {{baseUrl}}/api/chapitre/{{chapitreId}}
   body: json
-  auth: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
 }
 
 body:json {
   {
-    "idOeuvre": "01JD0000000000000000000001",
+    "idOeuvre": "{{oeuvreId}}",
     "idStatut": "01JD00000000000000000000S1",
     "titre": "Chapitre 1 modifié",
     "resume": "Résumé modifié depuis Bruno.",

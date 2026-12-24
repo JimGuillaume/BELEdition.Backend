@@ -1,5 +1,6 @@
 using Application.Common.Interfaces;
 using Application.Common.Messaging;
+using Application.Common.Security;
 using Application.Mappers;
 using Application.Models;
 
@@ -7,7 +8,8 @@ namespace Application.Features.Chapitres.Queries.GetChapitresByOeuvreId;
 
 public sealed class GetChapitresByOeuvreIdQueryHandler(
     IOeuvreRepository oeuvreRepository,
-    IChapitreRepository chapitreRepository)
+    IChapitreRepository chapitreRepository,
+    ControleAcces controleAcces)
     : IRequestHandler<GetChapitresByOeuvreIdQuery, IReadOnlyList<ChapitreDto>?>
 {
     public async Task<IReadOnlyList<ChapitreDto>?> Handle(
@@ -19,6 +21,8 @@ public sealed class GetChapitresByOeuvreIdQueryHandler(
         {
             return null;
         }
+
+        controleAcces.VerifierLecture(oeuvre.IdAuteur);
 
         var chapitres = await chapitreRepository.GetByOeuvreIdAsync(request.OeuvreId, cancellationToken);
 

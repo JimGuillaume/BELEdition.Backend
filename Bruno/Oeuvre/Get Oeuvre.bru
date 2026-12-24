@@ -1,13 +1,17 @@
 meta {
   name: Get Oeuvre
   type: http
-  seq: 1
+  seq: 2
 }
 
 get {
-  url: {{baseUrl}}/api/oeuvre/01M89RQ61TFGETTKA5ZXF2YZAS
+  url: {{baseUrl}}/api/oeuvre/{{oeuvreId}}
   body: none
-  auth: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
 }
 
 assert {

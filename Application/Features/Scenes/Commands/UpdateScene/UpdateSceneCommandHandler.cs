@@ -1,12 +1,13 @@
 using Application.Common.Interfaces;
 using Application.Common.Messaging;
+using Application.Common.Security;
 using Application.Common.Text;
 using Application.Mappers;
 using Application.Models;
 
 namespace Application.Features.Scenes.Commands.UpdateScene;
 
-public sealed class UpdateSceneCommandHandler(ISceneRepository sceneRepository)
+public sealed class UpdateSceneCommandHandler(ISceneRepository sceneRepository, ControleAcces controleAcces)
     : IRequestHandler<UpdateSceneCommand, SceneDto?>
 {
     public async Task<SceneDto?> Handle(UpdateSceneCommand request, CancellationToken cancellationToken)
@@ -15,6 +16,14 @@ public sealed class UpdateSceneCommandHandler(ISceneRepository sceneRepository)
         if (scene is null)
         {
             return null;
+        }
+
+        await controleAcces.VerifierGestionAsync(scene, cancellationToken);
+
+        // Déplacement : le chapitre de destination doit aussi être accessible
+        if (request.IdChapitre != scene.IdChapitre)
+        {
+            await controleAcces.VerifierPlacementSceneAsync(request.IdChapitre, cancellationToken);
         }
 
         scene.IdChapitre = request.IdChapitre;
