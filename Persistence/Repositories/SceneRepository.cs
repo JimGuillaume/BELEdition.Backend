@@ -11,7 +11,7 @@ public sealed class SceneRepository(IDbConnection connection) : ISceneRepository
     {
         var query = new CommandDefinition(
             commandText: """
-                         SELECT Id, Id_Chapitre AS IdChapitre, Id_Statut AS IdStatut,
+                         SELECT Id, Id_Chapitre AS IdChapitre, Id_Auteur AS IdAuteur, Id_Statut AS IdStatut,
                                 Titre, Resume, Contenu, Ordre, NbMots,
                                 DateCreation, DateModification, DateSuppression
                          FROM Scenes
@@ -31,7 +31,7 @@ public sealed class SceneRepository(IDbConnection connection) : ISceneRepository
     {
         var query = new CommandDefinition(
             commandText: """
-                         SELECT Id, Id_Chapitre AS IdChapitre, Id_Statut AS IdStatut,
+                         SELECT Id, Id_Chapitre AS IdChapitre, Id_Auteur AS IdAuteur, Id_Statut AS IdStatut,
                                 Titre, Resume, Contenu, Ordre, NbMots,
                                 DateCreation, DateModification, DateSuppression
                          FROM Scenes
@@ -49,19 +49,43 @@ public sealed class SceneRepository(IDbConnection connection) : ISceneRepository
         return scenes.AsList();
     }
 
+    public async Task<IReadOnlyList<Scene>> GetLibresByAuteurIdAsync(
+        string idAuteur, CancellationToken cancellationToken = default)
+    {
+        var query = new CommandDefinition(
+            commandText: """
+                         SELECT Id, Id_Chapitre AS IdChapitre, Id_Auteur AS IdAuteur, Id_Statut AS IdStatut,
+                                Titre, Resume, Contenu, Ordre, NbMots,
+                                DateCreation, DateModification, DateSuppression
+                         FROM Scenes
+                         WHERE Id_Auteur = @IdAuteur AND Id_Chapitre IS NULL AND DateSuppression IS NULL
+                         ORDER BY COALESCE(DateModification, DateCreation) DESC
+                         """,
+            parameters: new
+            {
+                IdAuteur = idAuteur
+            },
+            cancellationToken: cancellationToken);
+
+        var scenes = await connection.QueryAsync<Scene>(query);
+
+        return scenes.AsList();
+    }
+
     public async Task AddAsync(Scene scene, CancellationToken cancellationToken = default)
     {
         var command = new CommandDefinition(
             commandText: """
                          INSERT INTO Scenes
-                             (Id, Id_Chapitre, Id_Statut, Titre, Resume, Contenu, Ordre, NbMots, DateCreation)
+                             (Id, Id_Chapitre, Id_Auteur, Id_Statut, Titre, Resume, Contenu, Ordre, NbMots, DateCreation)
                          VALUES
-                             (@Id, @IdChapitre, @IdStatut, @Titre, @Resume, @Contenu, @Ordre, @NbMots, @DateCreation)
+                             (@Id, @IdChapitre, @IdAuteur, @IdStatut, @Titre, @Resume, @Contenu, @Ordre, @NbMots, @DateCreation)
                          """,
             parameters: new
             {
                 scene.Id,
                 scene.IdChapitre,
+                scene.IdAuteur,
                 scene.IdStatut,
                 scene.Titre,
                 scene.Resume,

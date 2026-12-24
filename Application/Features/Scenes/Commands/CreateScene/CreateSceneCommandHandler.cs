@@ -15,6 +15,7 @@ public sealed class CreateSceneCommandHandler(ISceneRepository sceneRepository)
         var scene = new Scene
         {
             IdChapitre = request.IdChapitre,
+            IdAuteur = request.IdAuteur,
             IdStatut = request.IdStatut,
             Titre = request.Titre,
             Resume = request.Resume,

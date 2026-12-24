@@ -4,8 +4,11 @@ using Application.Features.Scenes.Commands.DeleteScene;
 using Application.Features.Scenes.Commands.UpdateScene;
 using Application.Features.Scenes.Queries.GetScene;
 using Application.Features.Scenes.Queries.GetScenesByChapitreId;
+using Application.Features.Scenes.Queries.GetScenesLibres;
 using Application.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Api.Controllers;
 
@@ -35,11 +38,39 @@ public sealed class SceneController(IDispatcher dispatcher) : ControllerBase
         return scenes is null ? NotFound() : Ok(scenes);
     }
 
+    // Scènes de l'utilisateur connecté rattachées à aucun chapitre
+    [HttpGet("libres")]
+    [Authorize]
+    [ProducesResponseType<IReadOnlyList<SceneDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetScenesLibres(CancellationToken cancellationToken)
+    {
+        var idAuteur = User.FindFirstValue("sub");
+        if (idAuteur is null) return Unauthorized();
+
+        return Ok(await dispatcher.Send(new GetScenesLibresQuery(idAuteur), cancellationToken));
+    }
+
+    // L'auteur est l'utilisateur connecté, jamais une valeur envoyée par le client
     [HttpPost]
+    [Authorize]
     [ProducesResponseType<SceneDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateScene(CreateSceneCommand command, CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> CreateScene(CreateSceneRequest request, CancellationToken cancellationToken)
     {
+        var idAuteur = User.FindFirstValue("sub");
+        if (idAuteur is null) return Unauthorized();
+
+        var command = new CreateSceneCommand(
+            request.IdChapitre,
+            idAuteur,
+            request.IdStatut,
+            request.Titre,
+            request.Resume,
+            request.Contenu,
+            request.Ordre);
+
         var scene = await dispatcher.Send(command, cancellationToken);
 
         return CreatedAtAction(nameof(GetScene), new { id = scene.Id }, scene);

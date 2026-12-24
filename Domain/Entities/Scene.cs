@@ -4,7 +4,11 @@ namespace Domain.Entities;
 
 public class Scene : AuditableEntity
 {
-    public required string IdChapitre { get; set; }
+    // Null = scène libre, pas encore rattachée à un chapitre
+    public string? IdChapitre { get; set; }
+
+    // Null = scène créée avant l'ajout de cette colonne
+    public string? IdAuteur { get; set; }
 
     public required byte IdStatut { get; set; }
 

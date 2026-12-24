@@ -2,7 +2,7 @@ namespace Application.Models;
 
 public sealed record SceneDto(
     string Id,
-    string IdChapitre,
+    string? IdChapitre,
     byte IdStatut,
     string Titre,
     string? Resume,

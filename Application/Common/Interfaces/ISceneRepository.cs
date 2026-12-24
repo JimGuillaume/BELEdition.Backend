@@ -10,6 +10,9 @@ public interface ISceneRepository
     // Scènes non supprimées du chapitre, triées par Ordre
     Task<IReadOnlyList<Scene>> GetByChapitreIdAsync(string idChapitre, CancellationToken cancellationToken = default);
 
+    // Scènes non supprimées de l'auteur sans chapitre, la dernière modifiée en premier
+    Task<IReadOnlyList<Scene>> GetLibresByAuteurIdAsync(string idAuteur, CancellationToken cancellationToken = default);
+
     Task AddAsync(Scene scene, CancellationToken cancellationToken = default);
 
     // Retourne false si absente ou supprimée
