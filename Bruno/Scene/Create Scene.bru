@@ -1,0 +1,33 @@
+meta {
+  name: Create Scene
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/scene
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "idChapitre": "{{chapitreId}}",
+    "idStatut": 1,
+    "titre": "Scène 1",
+    "resume": "Créée depuis Bruno.",
+    "contenu": "<p>La porte grince.</p>",
+    "ordre": 1
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  // Réutilise l'Id créé dans Get / Update / Delete
+  if (res.status === 201) {
+    bru.setVar("sceneId", res.body.id);
+  }
+}

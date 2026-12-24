@@ -107,11 +107,31 @@ public sealed class ChapitreRepository(IDbConnection connection) : IChapitreRepo
 
     public async Task<bool> DeleteAsync(string id, DateTime dateSuppression, CancellationToken cancellationToken = default)
     {
+        // Chapitre + ses scènes dans une seule transaction : tout ou rien
         var command = new CommandDefinition(
             commandText: """
-                         UPDATE Chapitres
-                         SET DateSuppression = @DateSuppression
-                         WHERE Id = @Id AND DateSuppression IS NULL
+                         BEGIN TRY
+                             BEGIN TRANSACTION;
+
+                             UPDATE Chapitres
+                             SET DateSuppression = @DateSuppression
+                             WHERE Id = @Id AND DateSuppression IS NULL;
+
+                             DECLARE @ChapitresSupprimes INT = @@ROWCOUNT;
+
+                             IF @ChapitresSupprimes > 0
+                                 UPDATE Scenes
+                                 SET DateSuppression = @DateSuppression
+                                 WHERE Id_Chapitre = @Id AND DateSuppression IS NULL;
+
+                             COMMIT TRANSACTION;
+
+                             SELECT @ChapitresSupprimes;
+                         END TRY
+                         BEGIN CATCH
+                             IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+                             THROW;
+                         END CATCH
                          """,
             parameters: new
             {
@@ -120,6 +140,6 @@ public sealed class ChapitreRepository(IDbConnection connection) : IChapitreRepo
             },
             cancellationToken: cancellationToken);
 
-        return await connection.ExecuteAsync(command) > 0;
+        return await connection.ExecuteScalarAsync<int>(command) > 0;
     }
 }

@@ -1,0 +1,26 @@
+meta {
+  name: Update Scene
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/scene/{{sceneId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "idChapitre": "{{chapitreId}}",
+    "idStatut": 1,
+    "titre": "Scène 1 modifiée",
+    "resume": "Résumé modifié depuis Bruno.",
+    "contenu": "<p>La porte claque soudainement.</p>",
+    "ordre": 2
+  }
+}
+
+assert {
+  res.status: eq 200
+}

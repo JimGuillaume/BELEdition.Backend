@@ -1,0 +1,15 @@
+meta {
+  name: Get Scenes By Unknown Chapitre
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/scene/chapitre/01JD00000000000000000000ZZ
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

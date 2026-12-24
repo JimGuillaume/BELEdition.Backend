@@ -123,7 +123,7 @@ public sealed class OeuvreRepository(IDbConnection connection) : IOeuvreReposito
 
     public async Task<bool> DeleteAsync(string id, DateTime dateSuppression, CancellationToken cancellationToken = default)
     {
-        // Oeuvre + ses chapitres dans une seule transaction : tout ou rien
+        // Oeuvre + ses chapitres et leurs scènes dans une seule transaction : tout ou rien
         var command = new CommandDefinition(
             commandText: """
                          BEGIN TRY
@@ -136,9 +136,16 @@ public sealed class OeuvreRepository(IDbConnection connection) : IOeuvreReposito
                              DECLARE @OeuvresSupprimees INT = @@ROWCOUNT;
 
                              IF @OeuvresSupprimees > 0
+                             BEGIN
+                                 UPDATE Scenes
+                                 SET DateSuppression = @DateSuppression
+                                 WHERE DateSuppression IS NULL
+                                   AND Id_Chapitre IN (SELECT Id FROM Chapitres WHERE Id_Oeuvre = @Id);
+
                                  UPDATE Chapitres
                                  SET DateSuppression = @DateSuppression
                                  WHERE Id_Oeuvre = @Id AND DateSuppression IS NULL;
+                             END
 
                              COMMIT TRANSACTION;
 
