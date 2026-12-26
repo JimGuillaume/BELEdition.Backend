@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.Configure<JwtSettings>(configuration.GetSection("Jwt"));
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IItsmeClient, ItsmeClient>();
+        services.AddSingleton<IEidCertificateReader, EidCertificateReader>();
 
         return services;
     }

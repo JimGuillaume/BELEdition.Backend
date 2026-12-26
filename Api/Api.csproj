@@ -20,4 +20,12 @@
         <ProjectReference Include="..\Persistence\Persistence.csproj" />
     </ItemGroup>
 
+	<ItemGroup>
+		<None Update="Certificats\Eid\*.crt" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Certificats\Eid\" />
+	</ItemGroup>
+
 </Project>

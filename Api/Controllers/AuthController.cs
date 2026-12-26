@@ -1,4 +1,6 @@
-﻿using Application.Common.Messaging;
+﻿using Api.Common;
+using Application.Common.Interfaces;
+using Application.Common.Messaging;
 using Application.Features.Users.Commands.ChangePassword;
 using Application.Features.Users.Commands.LoginUser;
 using Application.Features.Users.Commands.RegisterUser;
@@ -107,4 +109,30 @@ public sealed class AuthController(IDispatcher dispatcher) : ControllerBase
         modelState.AddModelError(champ, message);
         return ValidationProblem(modelState);
     }
+
+    // Navigation directe du navigateur (pas axios) vers https://localhost:7443/api/auth/eid
+    [HttpGet("eid")]
+    [AllowAnonymous]
+    public async Task<IActionResult> LoginWithEid(
+        [FromServices] IEidCertificateReader reader, [FromServices] CodeEchangeStore codes,
+        [FromServices] IConfiguration cfg, CancellationToken ct)
+    {
+        var front = cfg["Eid:FrontUrl"];
+        if (HttpContext.Connection.LocalPort != cfg.GetValue<int>("Eid:Port")) return NotFound();
+
+        var id = reader.Lire(HttpContext.Connection.ClientCertificate);
+        if (id is null) return Redirect($"{front}/connexion/eid?erreur=certificat");
+
+        var r = await dispatcher.Send(new LoginWithEidCommand(id.NumeroNational), ct);
+        return r.Status == LoginStatus.Ok
+            ? Redirect($"{front}/connexion/eid?code={codes.Creer(r.Token!)}")
+            : Redirect($"{front}/connexion/eid?erreur={r.Status}");
+    }
+
+    public sealed record EchangeRequest(string Code);
+
+    [HttpPost("echange")]
+    [AllowAnonymous]
+    public IActionResult Echange(EchangeRequest b, [FromServices] CodeEchangeStore codes) =>
+        codes.Consommer(b.Code) is { } token ? Ok(new TokenResponse(token)) : Unauthorized();
 }

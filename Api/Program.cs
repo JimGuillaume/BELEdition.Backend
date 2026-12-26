@@ -16,6 +16,9 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Le port e-ID exige un certificat client ; la vraie validation se fait dans EidCertificateReader
+builder.WebHost.ConfigureKestrel(k => k.ConfigureHttpsDefaults(h => h.AllowAnyClientCertificate()));
+
 // Config locale ignorée par git (modèle : appsettings.Local.example.json)
 builder.Configuration
     .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true)
@@ -69,6 +72,8 @@ builder.Services.AddAuthorization(o =>
 });
 
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<Api.Common.CodeEchangeStore>();
 
 builder.Services.AddOpenApi(o =>
 {
