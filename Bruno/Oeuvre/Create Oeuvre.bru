@@ -1,13 +1,17 @@
 meta {
   name: Create Oeuvre
   type: http
-  seq: 3
+  seq: 1
 }
 
 post {
   url: {{baseUrl}}/api/oeuvre
   body: json
-  auth: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
 }
 
 body:json {
@@ -16,7 +20,6 @@ body:json {
     "resume": "Créée depuis Bruno.",
     "couverturePremiere": null,
     "couvertureQuatrieme": null,
-    "idAuteur": "01JD00000000000000000000A1",
     "idType": "01JD00000000000000000000T1",
     "idStatus": "01JD00000000000000000000S1"
   }

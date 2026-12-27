@@ -68,6 +68,10 @@ builder.Services.AddAuthorization(o =>
     o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
 });
 
+// Utilisateur connecté, pour les contrôles d'accès de la couche Application (ControleAcces)
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IUtilisateurCourant, UtilisateurCourant>();
+
 builder.Services.AddControllers();
 
 builder.Services.AddOpenApi(o =>
@@ -94,6 +98,7 @@ builder.Services.AddOpenApi(o =>
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddExceptionHandler<AccesRefuseExceptionHandler>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

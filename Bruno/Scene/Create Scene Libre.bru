@@ -1,0 +1,30 @@
+meta {
+  name: Create Scene Libre
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/scene
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "idChapitre": null,
+    "idStatut": 1,
+    "titre": "Scène libre",
+    "resume": null,
+    "contenu": "<p>Une idée, sans chapitre.</p>",
+    "ordre": 0
+  }
+}
+
+assert {
+  res.status: eq 201
+}

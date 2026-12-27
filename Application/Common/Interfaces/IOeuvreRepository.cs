@@ -18,6 +18,6 @@ public interface IOeuvreRepository
     // Retourne false si absente ou supprimée
     Task<bool> UpdateAsync(Oeuvre oeuvre, CancellationToken cancellationToken = default);
 
-    // Soft delete ; retourne false si absente ou déjà supprimée
+    // Soft delete de l'oeuvre et de ses chapitres (même DateSuppression) ; retourne false si absente ou déjà supprimée
     Task<bool> DeleteAsync(string id, DateTime dateSuppression, CancellationToken cancellationToken = default);
 }

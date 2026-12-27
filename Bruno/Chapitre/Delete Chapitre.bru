@@ -1,0 +1,19 @@
+meta {
+  name: Delete Chapitre
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/chapitre/{{chapitreId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 204
+}

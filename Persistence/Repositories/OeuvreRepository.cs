@@ -123,11 +123,38 @@ public sealed class OeuvreRepository(IDbConnection connection) : IOeuvreReposito
 
     public async Task<bool> DeleteAsync(string id, DateTime dateSuppression, CancellationToken cancellationToken = default)
     {
+        // Oeuvre + ses chapitres et leurs scènes dans une seule transaction : tout ou rien
         var command = new CommandDefinition(
             commandText: """
-                         UPDATE Oeuvres
-                         SET DateSuppression = @DateSuppression
-                         WHERE Id = @Id AND DateSuppression IS NULL
+                         BEGIN TRY
+                             BEGIN TRANSACTION;
+
+                             UPDATE Oeuvres
+                             SET DateSuppression = @DateSuppression
+                             WHERE Id = @Id AND DateSuppression IS NULL;
+
+                             DECLARE @OeuvresSupprimees INT = @@ROWCOUNT;
+
+                             IF @OeuvresSupprimees > 0
+                             BEGIN
+                                 UPDATE Scenes
+                                 SET DateSuppression = @DateSuppression
+                                 WHERE DateSuppression IS NULL
+                                   AND Id_Chapitre IN (SELECT Id FROM Chapitres WHERE Id_Oeuvre = @Id);
+
+                                 UPDATE Chapitres
+                                 SET DateSuppression = @DateSuppression
+                                 WHERE Id_Oeuvre = @Id AND DateSuppression IS NULL;
+                             END
+
+                             COMMIT TRANSACTION;
+
+                             SELECT @OeuvresSupprimees;
+                         END TRY
+                         BEGIN CATCH
+                             IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+                             THROW;
+                         END CATCH
                          """,
             parameters: new
             {
@@ -136,6 +163,6 @@ public sealed class OeuvreRepository(IDbConnection connection) : IOeuvreReposito
             },
             cancellationToken: cancellationToken);
 
-        return await connection.ExecuteAsync(command) > 0;
+        return await connection.ExecuteScalarAsync<int>(command) > 0;
     }
 }
