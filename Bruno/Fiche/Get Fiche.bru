@@ -1,0 +1,19 @@
+meta {
+  name: Get Fiche
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/fiche/{{ficheId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 200
+}

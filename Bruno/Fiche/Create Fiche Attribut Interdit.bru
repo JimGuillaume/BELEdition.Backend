@@ -1,0 +1,27 @@
+meta {
+  name: Create Fiche Attribut Interdit
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/fiche
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "typeFiche": "LIEU",
+    "nom": "Lieu invalide",
+    "usage": "Réservé aux objets"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

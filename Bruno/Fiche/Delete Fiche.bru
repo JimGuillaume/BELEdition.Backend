@@ -1,0 +1,19 @@
+meta {
+  name: Delete Fiche
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/api/fiche/{{ficheId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 204
+}
