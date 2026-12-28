@@ -1,0 +1,20 @@
+meta {
+  name: Get Mes Fiches
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/fiche?type=LIEU
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

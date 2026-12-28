@@ -26,6 +26,8 @@ public static class DependencyInjection
         services.AddScoped<ISceneRepository, SceneRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<IUniversRepository, UniversRepository>();
+        services.AddScoped<IFicheRepository, FicheRepository>();
 
         services.AddFluentMigratorCore()
             .ConfigureRunner(runner => runner

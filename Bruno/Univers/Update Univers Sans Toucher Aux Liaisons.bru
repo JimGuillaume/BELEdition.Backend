@@ -1,0 +1,26 @@
+meta {
+  name: Update Univers Sans Toucher Aux Liaisons
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/univers/{{universId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nom": "Bruxelles 1910"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.fiches: length 1
+}

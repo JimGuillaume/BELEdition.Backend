@@ -1,0 +1,27 @@
+meta {
+  name: Update Univers Delier Tout
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/api/univers/{{universId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nom": "Bruxelles 1910",
+    "idsFiches": []
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.fiches: length 0
+}
