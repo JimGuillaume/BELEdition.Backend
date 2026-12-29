@@ -1,4 +1,5 @@
 ﻿using Application.Common.Interfaces;
+using Application.Common.Security;
 using Dapper;
 using Domain.Entities;
 using System.Data;
@@ -86,6 +87,19 @@ public sealed class UserRepository(IDbConnection connection) : IUserRepository
         WHERE ur.UtilisateurId = @userId
         ORDER BY r.Libelle
         """, new { userId }, cancellationToken: ct))).ToArray();
+
+    public async Task<bool> EstDernierAdministrateurAsync(string userId, CancellationToken ct = default)
+    {
+        var administrateurs = (await connection.QueryAsync<string>(new CommandDefinition("""
+            SELECT u.Id
+            FROM Utilisateurs u
+            JOIN UtilisateurRoles ur ON ur.UtilisateurId = u.Id
+            JOIN Roles r ON r.Id = ur.RoleId
+            WHERE r.Libelle = @Role AND u.EstActif = 1 AND u.EstSuspendu = 0 AND u.DateSuppression IS NULL
+            """, new { Role = Roles.Administrateur }, cancellationToken: ct))).AsList();
+
+        return administrateurs.Count == 1 && administrateurs[0] == userId;
+    }
 
     public async Task<string[]> GetAllRolesAsync(CancellationToken ct = default) =>
         (await connection.QueryAsync<string>(new CommandDefinition(

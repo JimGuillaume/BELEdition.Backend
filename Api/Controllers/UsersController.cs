@@ -48,17 +48,25 @@ public sealed class UsersController(IDispatcher dispatcher) : ControllerBase
     public sealed record UpdateUserRequest(string Nom, string Prenom, string Email, bool? EstActif, bool? EstSuspendu);
     [HttpPut("{id}")]
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateUser(string id, UpdateUserRequest body, CancellationToken cancellationToken)
     {
         if (!EstSoiOuAdmin(id)) return Forbid();
 
         var admin = User.HasClaim("permission", Permissions.UtilisateurGerer);
-        var user = await dispatcher.Send(
+        var r = await dispatcher.Send(
             new UpdateUserCommand(id, body.Nom, body.Prenom, body.Email,
                 admin ? body.EstActif : null, admin ? body.EstSuspendu : null), cancellationToken);
 
-        return user is null ? NotFound() : Ok(user);
+        return r.Status switch
+        {
+            UpdateUserStatus.Ok => Ok(r.User),
+            UpdateUserStatus.Introuvable => NotFound(),
+            UpdateUserStatus.EmailPris => Problem(r.Erreur, statusCode: StatusCodes.Status409Conflict),
+            _ => Problem(r.Erreur, statusCode: StatusCodes.Status400BadRequest),
+        };
     }
 
     public sealed record CreateUserRequest(string Nom, string Prenom, string Email, string? MotDePasseHash, string? EidIdentifiantHash);
@@ -66,13 +74,19 @@ public sealed class UsersController(IDispatcher dispatcher) : ControllerBase
 
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteUser(string id, CancellationToken cancellationToken)
     {
         if (!EstSoiOuAdmin(id)) return Forbid();
-        var user = await dispatcher.Send(new DeleteUserCommand(id), cancellationToken);
+        var r = await dispatcher.Send(new DeleteUserCommand(id), cancellationToken);
 
-        return user is null ? NotFound() : NoContent();
+        return r.Status switch
+        {
+            DeleteUserStatus.Ok => NoContent(),
+            DeleteUserStatus.Introuvable => NotFound(),
+            _ => Problem(r.Erreur, statusCode: StatusCodes.Status400BadRequest),
+        };
     }
 
     public sealed record DeleteUsersRequest(string[] Ids);
