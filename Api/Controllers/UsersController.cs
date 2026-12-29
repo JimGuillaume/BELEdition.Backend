@@ -74,13 +74,19 @@ public sealed class UsersController(IDispatcher dispatcher) : ControllerBase
 
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteUser(string id, CancellationToken cancellationToken)
     {
         if (!EstSoiOuAdmin(id)) return Forbid();
-        var user = await dispatcher.Send(new DeleteUserCommand(id), cancellationToken);
+        var r = await dispatcher.Send(new DeleteUserCommand(id), cancellationToken);
 
-        return user is null ? NotFound() : NoContent();
+        return r.Status switch
+        {
+            DeleteUserStatus.Ok => NoContent(),
+            DeleteUserStatus.Introuvable => NotFound(),
+            _ => Problem(r.Erreur, statusCode: StatusCodes.Status400BadRequest),
+        };
     }
 
     public sealed record DeleteUsersRequest(string[] Ids);

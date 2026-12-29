@@ -18,6 +18,10 @@ public sealed class UpdateUserCommandHandler(IUserRepository userRepository)
         if (email != user.Email && await userRepository.EmailExistsAsync(email, cancellationToken))
             return UpdateUserResult.EmailPris();
 
+        var perdAcces = request.EstActif == false || request.EstSuspendu == true;
+        if (perdAcces && await userRepository.EstDernierAdministrateurAsync(user.Id, cancellationToken))
+            return UpdateUserResult.DernierAdministrateur();
+
         user.ModifierProfil(request.Nom, request.Prenom, request.Email, request.EstActif, request.EstSuspendu);
 
         await userRepository.UpdateAsync(user, cancellationToken);
