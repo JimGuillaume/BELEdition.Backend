@@ -8,12 +8,15 @@ using Domain.Entities;
 
 namespace Application.Features.Scenes.Commands.CreateScene;
 
-public sealed class CreateSceneCommandHandler(ISceneRepository sceneRepository, ControleAcces controleAcces)
+public sealed class CreateSceneCommandHandler(
+    ISceneRepository sceneRepository, ControleAcces controleAcces, INettoyeurHtml nettoyeurHtml)
     : IRequestHandler<CreateSceneCommand, SceneDto>
 {
     public async Task<SceneDto> Handle(CreateSceneCommand request, CancellationToken cancellationToken)
     {
         await controleAcces.VerifierPlacementSceneAsync(request.IdChapitre, cancellationToken);
+
+        var contenu = nettoyeurHtml.Nettoyer(request.Contenu);
 
         var scene = new Scene
         {
@@ -22,9 +25,9 @@ public sealed class CreateSceneCommandHandler(ISceneRepository sceneRepository, 
             IdStatut = request.IdStatut,
             Titre = request.Titre,
             Resume = request.Resume,
-            Contenu = request.Contenu,
+            Contenu = contenu,
             Ordre = request.Ordre,
-            NbMots = CompteurMots.Compter(request.Contenu),
+            NbMots = CompteurMots.Compter(contenu),
             DateCreation = DateTime.UtcNow,
         };
 

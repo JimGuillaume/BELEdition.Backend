@@ -15,7 +15,7 @@ public class Chapitre : AuditableEntity
 
     public string? Resume { get; set; }
 
-    // Texte hors scène (HTML assaini)
+    // Texte hors scène : texte brut, à échapper à l'affichage
     public string? Contenu { get; set; }
 
     // Position du chapitre dans l'oeuvre
