@@ -7,7 +7,8 @@ using Application.Models;
 
 namespace Application.Features.Scenes.Commands.UpdateScene;
 
-public sealed class UpdateSceneCommandHandler(ISceneRepository sceneRepository, ControleAcces controleAcces)
+public sealed class UpdateSceneCommandHandler(
+    ISceneRepository sceneRepository, ControleAcces controleAcces, INettoyeurHtml nettoyeurHtml)
     : IRequestHandler<UpdateSceneCommand, SceneDto?>
 {
     public async Task<SceneDto?> Handle(UpdateSceneCommand request, CancellationToken cancellationToken)
@@ -26,13 +27,15 @@ public sealed class UpdateSceneCommandHandler(ISceneRepository sceneRepository, 
             await controleAcces.VerifierPlacementSceneAsync(request.IdChapitre, cancellationToken);
         }
 
+        var contenu = nettoyeurHtml.Nettoyer(request.Contenu);
+
         scene.IdChapitre = request.IdChapitre;
         scene.IdStatut = request.IdStatut;
         scene.Titre = request.Titre;
         scene.Resume = request.Resume;
-        scene.Contenu = request.Contenu;
+        scene.Contenu = contenu;
         scene.Ordre = request.Ordre;
-        scene.NbMots = CompteurMots.Compter(request.Contenu);
+        scene.NbMots = CompteurMots.Compter(contenu);
         scene.DateModification = DateTime.UtcNow;
 
         // false si supprimée entre la lecture et l'écriture

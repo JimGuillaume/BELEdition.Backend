@@ -1,0 +1,19 @@
+meta {
+  name: Rechercher Sans Terme
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/recherche
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 400
+}
