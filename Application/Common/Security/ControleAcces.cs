@@ -51,6 +51,15 @@ public sealed class ControleAcces(IUtilisateurCourant utilisateur, IChapitreRepo
         return EstSoi(chapitre?.IdAuteur);
     }
 
+    // --- corbeille ---
+    // CORBEILLE_RESTAURER : tout ; SCENE_GERER_TOUTES (personnel d'édition) : seulement les scènes
+    public bool RestaureTout => utilisateur.APermission(Permissions.CorbeilleRestaurer);
+
+    public void VerifierCorbeille() => Exiger(RestaureTout || GereToutesLesScenes);
+
+    public void VerifierRestauration(string type) =>
+        Exiger(RestaureTout || (GereToutesLesScenes && type == TypesCorbeille.Scene));
+
     private bool EstSoi(string? idAuteur) => idAuteur is not null && idAuteur == utilisateur.Id;
 
     private static void Exiger(bool autorise)

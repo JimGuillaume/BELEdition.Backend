@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IOeuvreRepository, OeuvreRepository>();
         services.AddScoped<IChapitreRepository, ChapitreRepository>();
         services.AddScoped<ISceneRepository, SceneRepository>();
+        services.AddScoped<ICorbeilleRepository, CorbeilleRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IUniversRepository, UniversRepository>();
