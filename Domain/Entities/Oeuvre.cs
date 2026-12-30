@@ -19,4 +19,7 @@ public class Oeuvre : AuditableEntity
     public required string IdType { get; set; }
 
     public required string IdStatus { get; set; }
+
+    // Somme des mots des scènes, calculée à la lecture (pas de colonne)
+    public int NbMots { get; set; }
 }

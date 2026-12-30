@@ -1,0 +1,27 @@
+meta {
+  name: Get Statistiques Globales
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/statistiques/admin
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.totaux.nbAuteurs: isNumber
+  res.body.corbeille.nbOeuvres: isNumber
+  res.body.activite: length 12
+}
+
+docs {
+  Nécessite la permission STATISTIQUES_CONSULTER (rôle Administrateur).
+  adminToken est rempli par Permissions/Login Admin.
+}

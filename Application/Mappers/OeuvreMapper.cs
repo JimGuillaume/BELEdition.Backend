@@ -11,6 +11,7 @@ public static class OeuvreMapper
         oeuvre.Resume,
         oeuvre.CouverturePremiere,
         oeuvre.CouvertureQuatrieme,
+        oeuvre.NbMots,
         oeuvre.DateCreation,
         oeuvre.DateModification);
 

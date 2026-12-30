@@ -19,7 +19,7 @@ public static class DependencyInjection
         // Une connexion par requête HTTP, libérée par le conteneur DI en fin de scope
         services.AddScoped<IDbConnection>(sp => sp.GetRequiredService<IDbConnectionFactory>().CreateConnection());
 
-        
+
         //TODO: Add Scoped => des différents Repository && Interfaces
         services.AddScoped<IOeuvreRepository, OeuvreRepository>();
         services.AddScoped<IChapitreRepository, ChapitreRepository>();
@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IUniversRepository, UniversRepository>();
         services.AddScoped<IFicheRepository, FicheRepository>();
+        services.AddScoped<IStatistiquesRepository, StatistiquesRepository>();
         services.AddScoped<IRechercheRepository, RechercheRepository>();
 
         services.AddFluentMigratorCore()

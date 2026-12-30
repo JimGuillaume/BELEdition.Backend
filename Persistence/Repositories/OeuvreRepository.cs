@@ -13,7 +13,13 @@ public sealed class OeuvreRepository(IDbConnection connection) : IOeuvreReposito
             commandText: """
                          SELECT Id, Titre, Resume, CouverturePremiere, CouvertureQuatrieme,
                                 DateCreation, DateModification, DateSuppression,
-                                Id_Autheur AS IdAuteur, Id_Type AS IdType, Id_Status AS IdStatus
+                                Id_Autheur AS IdAuteur, Id_Type AS IdType, Id_Status AS IdStatus,
+                                (SELECT COALESCE(SUM(s.NbMots), 0)
+                            FROM Scenes s
+                            JOIN Chapitres c ON c.Id = s.Id_Chapitre
+                            WHERE c.Id_Oeuvre = Oeuvres.Id
+                                   AND c.DateSuppression IS NULL
+                                   AND s.DateSuppression IS NULL) AS NbMots
                          FROM Oeuvres
                          WHERE Id = @Id AND DateSuppression IS NULL
                          """,
