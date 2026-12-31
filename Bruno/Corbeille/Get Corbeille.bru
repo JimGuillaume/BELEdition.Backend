@@ -1,0 +1,25 @@
+meta {
+  name: Get Corbeille
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/corbeille
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+docs {
+  Nécessite CORBEILLE_RESTAURER (tout) ou SCENE_GERER_TOUTES (scènes seulement).
+  adminToken est rempli par Permissions/Login Admin.
+}

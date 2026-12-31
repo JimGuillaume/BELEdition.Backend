@@ -1,23 +1,31 @@
 ﻿using Application.Common.Interfaces;
 using Application.Common.Messaging;
 using Application.Mappers;
-using Application.Models;
 
 namespace Application.Features.Users.Commands.UpdateUser;
 
 public sealed class UpdateUserCommandHandler(IUserRepository userRepository)
-    : IRequestHandler<UpdateUserCommand, UserDto?>
+    : IRequestHandler<UpdateUserCommand, UpdateUserResult>
 {
-    public async Task<UserDto?> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
+    public async Task<UpdateUserResult> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
         var user = await userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user is null)
-            return null;
+            return UpdateUserResult.Introuvable();
+
+        // user.Email est déjà normalisé : garder sa propre adresse n'est pas un conflit
+        var email = request.Email.Trim().ToLowerInvariant();
+        if (email != user.Email && await userRepository.EmailExistsAsync(email, cancellationToken))
+            return UpdateUserResult.EmailPris();
+
+        var perdAcces = request.EstActif == false || request.EstSuspendu == true;
+        if (perdAcces && await userRepository.EstDernierAdministrateurAsync(user.Id, cancellationToken))
+            return UpdateUserResult.DernierAdministrateur();
 
         user.ModifierProfil(request.Nom, request.Prenom, request.Email, request.EstActif, request.EstSuspendu);
 
         await userRepository.UpdateAsync(user, cancellationToken);
 
-        return user.ToDto();
+        return UpdateUserResult.Ok(user.ToDto());
     }
 }

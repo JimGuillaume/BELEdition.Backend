@@ -1,0 +1,20 @@
+meta {
+  name: Rechercher
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/recherche?terme=bruno
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

@@ -6,5 +6,6 @@ public sealed record OeuvreDto(
     string? Resume,
     string? CouverturePremiere,
     string? CouvertureQuatrieme,
+    int NbMots,
     DateTime DateCreation,
     DateTime? DateModification);

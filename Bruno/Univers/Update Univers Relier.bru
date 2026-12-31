@@ -1,0 +1,29 @@
+meta {
+  name: Update Univers Relier
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/univers/{{universId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nom": "Bruxelles 1910",
+    "idsFiches": [
+      "{{ficheUniversId}}"
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.fiches: length 1
+}

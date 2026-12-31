@@ -1,0 +1,19 @@
+meta {
+  name: Delete Scene
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/scene/{{sceneId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 204
+}

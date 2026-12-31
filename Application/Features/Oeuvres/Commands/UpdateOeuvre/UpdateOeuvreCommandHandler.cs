@@ -1,11 +1,12 @@
 using Application.Common.Interfaces;
 using Application.Common.Messaging;
+using Application.Common.Security;
 using Application.Mappers;
 using Application.Models;
 
 namespace Application.Features.Oeuvres.Commands.UpdateOeuvre;
 
-public sealed class UpdateOeuvreCommandHandler(IOeuvreRepository oeuvreRepository)
+public sealed class UpdateOeuvreCommandHandler(IOeuvreRepository oeuvreRepository, ControleAcces controleAcces)
     : IRequestHandler<UpdateOeuvreCommand, OeuvreDto?>
 {
     public async Task<OeuvreDto?> Handle(UpdateOeuvreCommand request, CancellationToken cancellationToken)
@@ -15,6 +16,8 @@ public sealed class UpdateOeuvreCommandHandler(IOeuvreRepository oeuvreRepositor
         {
             return null;
         }
+
+        controleAcces.VerifierGestion(oeuvre.IdAuteur);
 
         oeuvre.Titre = request.Titre;
         oeuvre.Resume = request.Resume;

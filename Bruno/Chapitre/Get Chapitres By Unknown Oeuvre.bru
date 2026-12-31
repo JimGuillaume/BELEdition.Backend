@@ -1,0 +1,19 @@
+meta {
+  name: Get Chapitres By Unknown Oeuvre
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/chapitre/oeuvre/01JD00000000000000000000ZZ
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 404
+}

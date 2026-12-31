@@ -1,0 +1,28 @@
+meta {
+  name: Update Fiche
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/fiche/{{ficheId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nom": "Le Beffroi (modifié)",
+    "descriptionSuccincte": "Tour de guet.",
+    "moyenAcces": "Par la grand-place."
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.nom: eq Le Beffroi (modifié)
+}

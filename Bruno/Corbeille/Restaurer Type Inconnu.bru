@@ -1,0 +1,19 @@
+meta {
+  name: Restaurer Type Inconnu
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/corbeille/TAG/01JD00000000000000000000ZZ/restaurer
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 400
+}

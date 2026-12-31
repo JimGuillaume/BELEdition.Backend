@@ -14,10 +14,12 @@ public static class Permissions
     public const string OeuvreLireToutes = "OEUVRE_LIRE_TOUTES";
     public const string RemarqueCreer = "REMARQUE_CREER";
     public const string SceneGererToutes = "SCENE_GERER_TOUTES";
+    public const string StatistiquesConsulter = "STATISTIQUES_CONSULTER";
 
     public static readonly string[] All =
     [
         UtilisateurGerer, RoleGerer, PaiementConsulter, CorbeilleRestaurer,
-        OeuvreGerer, OeuvreLireToutes, RemarqueCreer, SceneGererToutes
+        OeuvreGerer, OeuvreLireToutes, RemarqueCreer, SceneGererToutes,
+        StatistiquesConsulter
     ];
 }

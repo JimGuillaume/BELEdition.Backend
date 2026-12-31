@@ -1,0 +1,23 @@
+meta {
+  name: Get Mes Statistiques
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/statistiques
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.nbOeuvres: isNumber
+  res.body.nbChapitres: isNumber
+  res.body.nbScenes: isNumber
+  res.body.nbMots: isNumber
+}

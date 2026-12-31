@@ -1,13 +1,17 @@
 meta {
   name: Get Oeuvres By User
   type: http
-  seq: 2
+  seq: 3
 }
 
 get {
-  url: {{baseUrl}}/api/oeuvre/user/01JD00000000000000000000A1
+  url: {{baseUrl}}/api/oeuvre/user/{{userId}}
   body: none
-  auth: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
 }
 
 assert {

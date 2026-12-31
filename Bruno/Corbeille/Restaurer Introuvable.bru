@@ -1,0 +1,19 @@
+meta {
+  name: Restaurer Introuvable
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/corbeille/OEUVRE/01JD00000000000000000000ZZ/restaurer
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 404
+}
