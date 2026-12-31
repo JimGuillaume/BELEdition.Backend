@@ -1,0 +1,22 @@
+meta {
+  name: Register Eid Code Inconnu
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/auth/eid/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "inconnu",
+    "email": "eid@example.com"
+  }
+}
+
+assert {
+  res.status: eq 404
+}

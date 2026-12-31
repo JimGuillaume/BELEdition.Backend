@@ -115,6 +115,7 @@ public sealed class AuthController(IDispatcher dispatcher) : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> LoginWithEid(
         [FromServices] IEidCertificateReader reader, [FromServices] CodeEchangeStore codes,
+        [FromServices] InscriptionEidStore inscriptions, [FromServices] IEidHasher hasher,
         [FromServices] IConfiguration cfg, CancellationToken ct)
     {
         var front = cfg["Eid:FrontUrl"];
@@ -124,10 +125,57 @@ public sealed class AuthController(IDispatcher dispatcher) : ControllerBase
         if (id is null) return Redirect($"{front}/connexion/eid?erreur=certificat");
 
         var r = await dispatcher.Send(new LoginWithEidCommand(id.NumeroNational), ct);
+
+        // Carte valide mais inconnue : l'utilisateur complète son inscription
+        if (r.Status == LoginStatus.NonLie)
+        {
+            var code = inscriptions.Creer(new InscriptionEid(hasher.Hash(id.NumeroNational), id.Nom, id.Prenom));
+            return Redirect($"{front}/inscription/eid?code={code}");
+        }
+
         return r.Status == LoginStatus.Ok
             ? Redirect($"{front}/connexion/eid?code={codes.Creer(r.Token!)}")
             : Redirect($"{front}/connexion/eid?erreur={r.Status}");
     }
+
+    public sealed record IdentiteEidRequest(string Code);
+    public sealed record IdentiteEidResponse(string Nom, string Prenom);
+
+    // Nom et prénom lus sur la carte, à afficher dans le formulaire d'inscription
+    [HttpPost("eid/identite")]
+    [AllowAnonymous]
+    [ProducesResponseType<IdentiteEidResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult IdentiteEid(IdentiteEidRequest b, [FromServices] InscriptionEidStore inscriptions) =>
+        inscriptions.Lire(b.Code) is { } i ? Ok(new IdentiteEidResponse(i.Nom, i.Prenom)) : InscriptionExpiree();
+
+    public sealed record RegisterEidRequest(string Code, string Email);
+
+    [HttpPost("eid/register")]
+    [AllowAnonymous]
+    [ProducesResponseType<TokenResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RegisterWithEid(
+        RegisterEidRequest b, [FromServices] InscriptionEidStore inscriptions, CancellationToken ct)
+    {
+        if (inscriptions.Lire(b.Code) is not { } i) return InscriptionExpiree();
+
+        var r = await dispatcher.Send(new RegisterWithEidCommand(i.EidHash, i.Nom, i.Prenom, b.Email), ct);
+        if (r.Status == RegisterWithEidStatus.Ok) inscriptions.Supprimer(b.Code);
+
+        return r.Status switch
+        {
+            RegisterWithEidStatus.Ok => Ok(new TokenResponse(r.Token!)),
+            RegisterWithEidStatus.EmailPris => Problem(r.Erreur, statusCode: StatusCodes.Status409Conflict),
+            _ => Problem(r.Erreur, statusCode: StatusCodes.Status400BadRequest),
+        };
+    }
+
+    private IActionResult InscriptionExpiree() =>
+        Problem("Votre inscription a expiré. Présentez à nouveau votre carte e-ID.",
+            statusCode: StatusCodes.Status404NotFound);
 
     public sealed record EchangeRequest(string Code);
 

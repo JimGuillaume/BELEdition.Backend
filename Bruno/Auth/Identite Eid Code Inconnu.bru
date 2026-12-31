@@ -1,0 +1,21 @@
+meta {
+  name: Identite Eid Code Inconnu
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/auth/eid/identite
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "inconnu"
+  }
+}
+
+assert {
+  res.status: eq 404
+}

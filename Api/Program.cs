@@ -16,7 +16,7 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Le port e-ID exige un certificat client ; la vraie validation se fait dans EidCertificateReader
+// Le port e-ID demande un certificat client ; la vraie validation se fait dans EidCertificateReader
 builder.WebHost.ConfigureKestrel(k => k.ConfigureHttpsDefaults(h => h.AllowAnyClientCertificate()));
 
 // Config locale ignorée par git (modèle : appsettings.Local.example.json)
@@ -37,6 +37,10 @@ var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
     ?? throw new InvalidOperationException("Section Jwt manquante.");
 if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
     throw new InvalidOperationException("Jwt:Key doit faire au moins 32 octets (user-secrets).");
+
+// ModeDev ne vérifie pas le certificat : n'importe qui pourrait s'inscrire sous une fausse identité
+if (builder.Configuration.GetValue("Eid:ModeDev", false) && !builder.Environment.IsDevelopment())
+    throw new InvalidOperationException("Eid:ModeDev est réservé au développement.");
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -78,6 +82,7 @@ builder.Services.AddScoped<IUtilisateurCourant, UtilisateurCourant>();
 builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<Api.Common.CodeEchangeStore>();
+builder.Services.AddSingleton<Api.Common.InscriptionEidStore>();
 
 builder.Services.AddOpenApi(o =>
 {
